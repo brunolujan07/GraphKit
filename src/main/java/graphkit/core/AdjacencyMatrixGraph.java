@@ -6,6 +6,12 @@ import java.util.ArrayList;
 import java.util.Set;
 import java.util.LinkedHashSet;
 
+/**
+ * Implementacion de un grafo mediante una matriz de adyacencia dinamica.
+ * Utilizamos listas para almacenar los pesos de las conexiones y asociamos
+ * cada vertice con un indice de la matriz. Los valores null representan
+ * la ausencia de una arista, permitiendo almacenar pesos iguales a cero.
+ */
 public class AdjacencyMatrixGraph<V> extends AbstractGraph<V>{
 
     private final List<V> indices;

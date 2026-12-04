@@ -1,6 +1,12 @@
 package graphkit.core;
 import java.util.Set;
 
+/**
+ * Clase encargada de crear grafos de acuerdo con las caracteristicas
+ * solicitadas por el usuario. Implementamos el patron Singleton para
+ * contar con una unica instancia de la fabrica, desde la cual podemos
+ * construir grafos de distintos tipos y representaciones.
+ */
 public interface Graph<V>{
 
     //Operaciones con vertices

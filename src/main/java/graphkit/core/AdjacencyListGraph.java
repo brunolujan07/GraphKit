@@ -5,6 +5,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.LinkedHashMap;
 
+
+/**
+ * Implementacion de un grafo mediante listas de adyacencia utilizando
+ * mapas anidados, en los que cada vertice tiene asociado un conjunto
+ * de conexiones y sus respectivos pesos. Heredamos de AbstractGraph
+ * para reutilizar las operaciones y validaciones generales del grafo.
+ */
 public class AdjacencyListGraph<V> extends AbstractGraph<V>{
 
     private final Map<V, Map<V, Double>> adyacencias;

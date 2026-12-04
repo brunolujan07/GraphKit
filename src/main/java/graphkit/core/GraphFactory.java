@@ -1,6 +1,12 @@
-
 package graphkit.core;
 
+
+/**
+ * Clase encargada de crear grafos de acuerdo con las caracteristicas
+ * solicitadas por el usuario. Implementamos el patron Singleton para
+ * contar con una unica instancia de la fabrica, desde la cual podemos
+ * construir grafos de distintos tipos y representaciones.
+ */
 public final class GraphFactory{
 
     private static final GraphFactory instance = new GraphFactory();
