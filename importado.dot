@@ -1,0 +1,17 @@
+graph GraphKit {
+    node [shape=circle, style=filled, fillcolor=lightblue];
+    v0 [label="Guadalajara"];
+    v1 [label="Zapopan"];
+    v2 [label="Tlaquepaque"];
+    v3 [label="Tonala"];
+    v4 [label="Tesistan"];
+    v5 [label="ElSalto"];
+    v6 [label="Chapala"];
+    v0 -- v1 [label="8.0"];
+    v0 -- v2 [label="10.0"];
+    v0 -- v4 [label="20.0"];
+    v1 -- v2 [label="12.0"];
+    v1 -- v4 [label="15.0"];
+    v2 -- v3 [label="9.0"];
+    v3 -- v5 [label="18.0"];
+}

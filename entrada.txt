@@ -1,0 +1,12 @@
+# Red de conexiones entre ciudades
+tipo: no-dirigido
+ponderado: si
+
+Guadalajara Zapopan 8
+Guadalajara Tlaquepaque 10
+Zapopan Tlaquepaque 12
+Tlaquepaque Tonala 9
+Zapopan Tesistan 15
+Tesistan Guadalajara 20
+Tonala ElSalto 18
+Chapala

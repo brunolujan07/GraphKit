@@ -1,0 +1,11 @@
+graph GraphKit {
+    node [shape=circle, style=filled, fillcolor=lightblue];
+    v0 [label="A"];
+    v1 [label="B"];
+    v2 [label="C"];
+    v3 [label="D"];
+    v0 -- v1 [label="5.0"];
+    v0 -- v2 [label="2.0"];
+    v1 -- v2 [label="3.0"];
+    v2 -- v3 [label="7.0"];
+}

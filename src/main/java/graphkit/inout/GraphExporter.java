@@ -104,38 +104,56 @@ public final class GraphExporter{
 
     //Exportar como matriz de adyacencia
 
+    
     public static <V> String toAdjacencyMatrix(Graph<V> grafo){
 
         StringBuilder resultado = new StringBuilder();
 
-        resultado.append("\t");
+        //Determinar el ancho de las columnas
+        int ancho = 10;
 
         for(V vertex : grafo.vertices()){
-            resultado.append(vertex).append("\t");
+
+            if(vertex.toString().length() + 2 > ancho){
+                ancho = vertex.toString().length() + 2;
+            }
+        }
+
+        String formato = "%-" + ancho + "s";
+
+        //Imprimir los encabezados
+
+        resultado.append(String.format(formato, ""));
+
+        for(V vertex : grafo.vertices()){
+            resultado.append(String.format(formato, vertex));
         }
 
         resultado.append("\n");
 
+        //Imprimir las filas de la matriz
+
         for(V origen : grafo.vertices()){
 
-            resultado.append(origen).append("\t");
+            resultado.append(String.format(formato, origen));
 
             for(V destino : grafo.vertices()){
+
+                String valor = "-";
 
                 if(grafo.containsEdge(origen, destino)){
 
                     if(grafo.isWeighted()){
-                        resultado.append(grafo.getWeight(origen, destino));
+                        valor = String.valueOf(
+                            grafo.getWeight(origen, destino)
+                        );
                     }
                     else{
-                        resultado.append("1");
+                        valor = "1";
                     }
                 }
-                else{
-                    resultado.append("-");
-                }
 
-                resultado.append("\t");
+                resultado.append(String.format(formato, valor));
             }
 
             resultado.append("\n");
@@ -143,6 +161,7 @@ public final class GraphExporter{
 
         return resultado.toString();
     }
+
 
     //Guardar el grafo en un archivo DOT
 

@@ -1,15 +1,7 @@
 package graphkit.algorithms;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.List;
 import java.util.Set;
-
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 import graphkit.core.Graph;
 import graphkit.core.GraphFactory;
@@ -18,8 +10,42 @@ import graphkit.core.GraphType;
 import graphkit.exceptions.NegativeWeightException;
 import graphkit.exceptions.VertexNotFoundException;
 
-/** Cada prueba corre con lista y con matriz de adyacencia. */
-class AlgorithmsTest {
+/**
+ * Clase de prueba en la que verificamos los recorridos, caminos minimos,
+ * componentes conexas, ciclos y ordenamiento topologico utilizando las
+ * dos representaciones del grafo, sin dependencias externas.
+ */
+public class AlgorithmsTest {
+
+    private static int aprobadas = 0;
+    private static int fallidas = 0;
+
+    public static void main(String[] args) {
+        for (GraphRepresentation r : GraphRepresentation.values()) {
+            System.out.println("\n=== " + r + " ===");
+            recorridos(r);
+            dijkstra(r);
+            componentesYCiclos(r);
+            ordenTopologico(r);
+        }
+
+        System.out.println("\nAprobadas: " + aprobadas + " | Fallidas: " + fallidas);
+
+        if (fallidas > 0) {
+            throw new AssertionError("Hay pruebas fallidas.");
+        }
+    }
+
+    // Contabilizamos e imprimimos el resultado de cada comprobacion.
+    private static void comprobar(boolean condicion, String mensaje) {
+        if (condicion) {
+            aprobadas++;
+            System.out.println("OK    " + mensaje);
+        } else {
+            fallidas++;
+            System.out.println("ERROR " + mensaje);
+        }
+    }
 
     private static Graph<String> crear(GraphType tipo, GraphRepresentation r, String... aristas) {
         Graph<String> g = GraphFactory.getInstance().createGraph(tipo, r, true);
@@ -32,63 +58,87 @@ class AlgorithmsTest {
         return g;
     }
 
-    @ParameterizedTest
-    @EnumSource(GraphRepresentation.class)
-    void recorridos(GraphRepresentation r) {
+    private static void recorridos(GraphRepresentation r) {
         Graph<String> g = crear(GraphType.UNDIRECTED, r, "A B 1", "A C 1", "B D 1", "C E 1");
 
-        assertEquals(List.of("A", "B", "C", "D", "E"), Traversal.bfs(g, "A"));
-        assertEquals(List.of("A", "B", "D", "C", "E"), Traversal.dfs(g, "A"));
-        assertThrows(VertexNotFoundException.class, () -> Traversal.bfs(g, "Z"));
-        assertThrows(VertexNotFoundException.class, () -> Traversal.dfs(g, "Z"));
+        comprobar(List.of("A", "B", "C", "D", "E").equals(Traversal.bfs(g, "A")), "BFS");
+        comprobar(List.of("A", "B", "D", "C", "E").equals(Traversal.dfs(g, "A")), "DFS");
+
+        try {
+            Traversal.bfs(g, "Z");
+            comprobar(false, "BFS rechaza un vertice inexistente");
+        } catch (VertexNotFoundException e) {
+            comprobar(true, "BFS rechaza un vertice inexistente");
+        }
+
+        try {
+            Traversal.dfs(g, "Z");
+            comprobar(false, "DFS rechaza un vertice inexistente");
+        } catch (VertexNotFoundException e) {
+            comprobar(true, "DFS rechaza un vertice inexistente");
+        }
     }
 
-    @ParameterizedTest
-    @EnumSource(GraphRepresentation.class)
-    void dijkstra(GraphRepresentation r) {
+    private static void dijkstra(GraphRepresentation r) {
         Graph<String> g = crear(GraphType.DIRECTED, r, "A B 10", "A C 1", "C B 2", "B D 1");
         g.addVertex("X");
 
         Path<String> ruta = ShortestPath.dijkstra(g, "A", "D");
-        assertEquals(List.of("A", "C", "B", "D"), ruta.getVertices());
-        assertEquals(4.0, ruta.getCost());
+        comprobar(List.of("A", "C", "B", "D").equals(ruta.getVertices()), "Dijkstra: camino minimo");
+        comprobar(Double.compare(4.0, ruta.getCost()) == 0, "Dijkstra: costo minimo");
+        comprobar(List.of("A").equals(ShortestPath.dijkstra(g, "A", "A").getVertices()), "Dijkstra: origen igual al destino");
+        comprobar(!ShortestPath.dijkstra(g, "A", "X").exists(), "Dijkstra: vertice aislado");
+        comprobar(!ShortestPath.dijkstra(g, "D", "A").exists(), "Dijkstra: respeta la direccion");
 
-        assertEquals(List.of("A"), ShortestPath.dijkstra(g, "A", "A").getVertices());
-        assertFalse(ShortestPath.dijkstra(g, "A", "X").exists());
-        assertFalse(ShortestPath.dijkstra(g, "D", "A").exists());
-        assertThrows(VertexNotFoundException.class, () -> ShortestPath.dijkstra(g, "A", "Z"));
+        try {
+            ShortestPath.dijkstra(g, "A", "Z");
+            comprobar(false, "Dijkstra rechaza un vertice inexistente");
+        } catch (VertexNotFoundException e) {
+            comprobar(true, "Dijkstra rechaza un vertice inexistente");
+        }
 
         g.addEdge("D", "X", -1);
-        assertThrows(NegativeWeightException.class, () -> ShortestPath.dijkstra(g, "A", "D"));
+        try {
+            ShortestPath.dijkstra(g, "A", "D");
+            comprobar(false, "Dijkstra rechaza pesos negativos");
+        } catch (NegativeWeightException e) {
+            comprobar(true, "Dijkstra rechaza pesos negativos");
+        }
     }
 
-    @ParameterizedTest
-    @EnumSource(GraphRepresentation.class)
-    void componentesYCiclos(GraphRepresentation r) {
+    private static void componentesYCiclos(GraphRepresentation r) {
         Graph<String> arbol = crear(GraphType.UNDIRECTED, r, "A B 1", "A C 1", "D E 1");
-        assertEquals(List.of(Set.of("A", "B", "C"), Set.of("D", "E")), Connectivity.components(arbol));
-        assertFalse(Connectivity.hasCycle(arbol));
+        comprobar(List.of(Set.of("A", "B", "C"), Set.of("D", "E")).equals(Connectivity.components(arbol)), "Componentes no dirigidas");
+        comprobar(!Connectivity.hasCycle(arbol), "Bosque sin ciclos");
 
         arbol.addEdge("B", "C");
-        assertTrue(Connectivity.hasCycle(arbol));
+        comprobar(Connectivity.hasCycle(arbol), "Ciclo no dirigido");
 
         Graph<String> rombo = crear(GraphType.DIRECTED, r, "A B 1", "A C 1", "B D 1", "C D 1");
-        assertFalse(Connectivity.hasCycle(rombo));
-        assertEquals(1, Connectivity.components(rombo).size());
+        comprobar(!Connectivity.hasCycle(rombo), "Grafo dirigido sin ciclos");
+        comprobar(Connectivity.components(rombo).size() == 1, "Componente debilmente conexa");
 
         rombo.addEdge("D", "A");
-        assertTrue(Connectivity.hasCycle(rombo));
+        comprobar(Connectivity.hasCycle(rombo), "Ciclo dirigido");
     }
 
-    @ParameterizedTest
-    @EnumSource(GraphRepresentation.class)
-    void ordenTopologico(GraphRepresentation r) {
+    private static void ordenTopologico(GraphRepresentation r) {
         Graph<String> g = crear(GraphType.DIRECTED, r, "A B 1", "A C 1", "B D 1", "C D 1");
-        assertEquals(List.of("A", "B", "C", "D"), Connectivity.topologicalSort(g));
+        comprobar(List.of("A", "B", "C", "D").equals(Connectivity.topologicalSort(g)), "Orden topologico");
 
         g.addEdge("D", "A");
-        assertThrows(IllegalStateException.class, () -> Connectivity.topologicalSort(g));
-        assertThrows(IllegalArgumentException.class,
-                () -> Connectivity.topologicalSort(crear(GraphType.UNDIRECTED, r, "A B 1")));
+        try {
+            Connectivity.topologicalSort(g);
+            comprobar(false, "Orden topologico rechaza ciclos");
+        } catch (IllegalStateException e) {
+            comprobar(true, "Orden topologico rechaza ciclos");
+        }
+
+        try {
+            Connectivity.topologicalSort(crear(GraphType.UNDIRECTED, r, "A B 1"));
+            comprobar(false, "Orden topologico rechaza grafos no dirigidos");
+        } catch (IllegalArgumentException e) {
+            comprobar(true, "Orden topologico rechaza grafos no dirigidos");
+        }
     }
 }
